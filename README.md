@@ -1,6 +1,6 @@
 # HAM-DCF U-Net for abdominal CT segmentation
 
-[Version 1.1.0](https://github.com/sunjingzheng/HAM-DCF-UNet-CT/releases/tag/v1.1.0) · [All five tables](#manuscript-tables) · [Download data ZIP](https://github.com/sunjingzheng/HAM-DCF-UNet-CT/releases/download/v1.1.0/HAM-DCF-CT-measurements-v1.1.0.zip) · [Results and units](results/README.md) · [Training and replay](REPRODUCE.md) · [Citation](CITATION.cff)
+[Version 1.2.0](https://github.com/sunjingzheng/HAM-DCF-UNet-CT/releases/tag/v1.2.0) · [All five tables](#manuscript-tables) · [Download data ZIP](https://github.com/sunjingzheng/HAM-DCF-UNet-CT/releases/download/v1.2.0/HAM-DCF-CT-measurements-v1.2.0.zip) · [Results and units](results/README.md) · [Training and replay](REPRODUCE.md) · [Citation](CITATION.cff)
 
 This release covers eight-organ CT segmentation. It includes a slice-wise HAM-DCF U-Net implementation, archived nnU-Net trainer classes and plans, the two-stage native-grid fusion algorithm, and aggregate experiment records.
 
@@ -12,13 +12,13 @@ From the repository root, run the following with Python 3.10 or later. This chec
 python verify.py
 ```
 
-The script checks file digests, recalculates 19 summary rows from 152 organ-level rows and checks convergence statistics against 1,200 epoch records. It also compares all 122 study cells across the five manuscript tables against the archived aggregates. The 150 literature values are preserved as printed. The [data dictionary](results/README.md) distinguishes development, internal validation and exploratory external measurements.
+The script checks file digests, recalculates 19 summary rows from 152 organ-level rows and checks convergence statistics against 1,200 epoch records. It also compares all 132 study cells across the five manuscript tables against the archived aggregates. The 150 literature values are preserved as printed. The [data dictionary](results/README.md) distinguishes development, internal validation and exploratory external measurements.
 
 ## Manuscript tables
 
 [Table 1](#table-1) · [Table 2](#table-2) · [Table 3](#table-3) · [Table 4](#table-4) · [Table 5](#table-5) · [Additional results](#additional-results) · [CSV files](results/paper/)
 
-The five tables preserve the row labels, displayed precision and emphasis of the segmentation manuscript (v4, 14 December 2026). The Synapse evaluation set of 12 volumes informed method development. Interpret these scores as development results. Table 4 uses a separate internal split. [Study measurements](results/summary.csv) and [organ scores](results/organs.csv) retain full precision.
+The five tables preserve the row labels, displayed precision and emphasis of the segmentation manuscript (v4, 14 December 2026). We trained on 18 Synapse volumes. Scores from the remaining 12 informed fusion rule selection, so these measurements describe development performance. Fixed rules operate on predicted masks alone at inference. Table 4 uses a separate internal split. [Study measurements](results/summary.csv) and [organ scores](results/organs.csv) retain full precision.
 
 Dice (DSC) is in percent, higher is better. Lower HD95 is better. Our HD95 values use millimetres. GB = gallbladder, KL = left kidney, KR = right kidney, PC = pancreas, SP = spleen, SM = stomach.
 
@@ -72,9 +72,9 @@ Ablation of the attention branch on the Synapse segmentation task. [CSV](results
 | Mamba | 82.64 | 14.84 | 88.68 | 76.89 | **87.95** | 74.85 | 96.42 | 63.12 | 95.11 | 78.10 |
 | Mamba+DCF-Up | **84.06** | **12.25** | **89.71** | 76.90 | 87.41 | 76.32 | 96.54 | **67.22** | **95.41** | **83.00** |
 
-**Note.** All configurations use the same 12 test volumes and shared 2D/3D inference workflow. DSC and organ-wise Dice values are in %, HD95 is in mm, and the best value in each column is in bold. Abbreviations: GB, gallbladder; KL, left kidney; KR, right kidney; PC, pancreas; SP, spleen; SM, stomach.
+**Note.** All configurations use the same 12 development volumes and shared 2D/3D inference workflow. DSC and organ-wise Dice values are in %, HD95 is in mm, and the best value in each column is in bold. Abbreviations: GB, gallbladder; KL, left kidney; KR, right kidney; PC, pancreas; SP, spleen; SM, stomach.
 
-The 12 volumes called “test” in this table also contributed to fusion rule selection. The Base row is shared with Table 2.
+Scores on these 12 volumes informed fusion rule selection. The Base row is shared with Table 2.
 
 ### Table 4
 
@@ -93,17 +93,18 @@ These runs use seed 1234. The [epoch records](results/learning_curves.csv) prese
 
 ### Table 5
 
-Controlled ablation of the current 2D/3D fusion stage on the Synapse dataset. [CSV](results/paper/table_5.csv)
+Fusion inputs and successive projection stages on the 12 Synapse development volumes. [CSV](results/paper/table_5.csv)
 
 | Configuration | Mean Dice ↑ | HD95 ↓ | Aorta | GB | KL | KR | Liver | PC | SP | SM |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Fixed 2D HAM-DCF prior | 84.03 | 12.80 | 90.23 | **76.88** | **88.27** | 80.36 | **96.74** | 67.09 | 89.76 | **82.89** |
+| Corrected 2D ensemble | 82.85 | 21.27 | 90.23 | 69.07 | **88.27** | 80.36 | 95.15 | 67.09 | 89.76 | **82.89** |
 | Raw 3D ResEnc-M | **85.03** | 20.53 | **91.86** | 76.87 | 86.35 | **86.50** | 96.03 | **75.13** | 91.96 | 75.57 |
-| 2D/3D deterministic fusion | 84.66 | **11.55** | 90.23 | **76.88** | **88.27** | 80.36 | **96.74** | 67.09 | **94.80** | **82.89** |
+| After GB and liver projection | 84.03 | 12.80 | 90.23 | **76.88** | **88.27** | 80.36 | **96.74** | 67.09 | 89.76 | **82.89** |
+| Final fusion after spleen projection | 84.66 | **11.55** | 90.23 | **76.88** | **88.27** | 80.36 | **96.74** | 67.09 | **94.80** | **82.89** |
 
-**Note.** Dice values are in %, HD95 is in mm, and bold indicates all best values at the displayed precision. All rows are recomputed from sealed predictions using the same evaluator. Abbreviations: GB, gallbladder; KL, left kidney; KR, right kidney; PC, pancreas; SP, spleen; SM, stomach.
+**Note.** Dice values are in %, HD95 is in mm, and bold indicates all best values at the displayed precision. The first two rows are fusion inputs. The third row already uses 3D information. All rows use the same evaluator. Abbreviations: GB, gallbladder; KL, left kidney; KR, right kidney; PC, pancreas; SP, spleen; SM, stomach.
 
-**How to read the first row.** The mask called “Fixed 2D HAM-DCF prior” here already includes gallbladder and liver projection using 3D information. Its 84.03% is the intermediate score. The corrected 2D ensemble entered fusion at 82.85%. The 0.63-point gain measures the final spleen step.
+**Stage interpretation.** The corrected 2D ensemble (82.85% Dice) and standalone 3D model are separate inputs. The first projection yields 84.03%. The 0.63-point Dice increase and 1.25 mm HD95 reduction compare the final spleen step with this intermediate result. Differences use unrounded measurements.
 
 ## Additional results
 

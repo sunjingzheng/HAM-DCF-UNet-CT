@@ -56,7 +56,8 @@ def verify_paper():
         2: [spatial('base'), spatial('ham'), spatial('dcf'), final],
         3: [spatial('base'), spatial('mamba'), spatial('mamba_dcf')],
         4: [time_row(x) for x in ('base', 'ham', 'dcf', 'ham_dcf')],
-        5: [spatial('gallbladder_liver', 'pipeline'), spatial('standalone_3d', 'pipeline'), final],
+        5: [spatial('corrected_2d', 'pipeline'), spatial('standalone_3d', 'pipeline'),
+            spatial('gallbladder_liver', 'pipeline'), final],
     }
     readme = (ROOT/'README.md').read_text(encoding='utf8')
     measured = 0
@@ -69,14 +70,19 @@ def verify_paper():
             cells = [x.strip().replace('**', '') for x in line.strip('|').split('|')]
             cells[0] = cells[0].split(' [〔')[0]
             check(cells == list(row.values()), f'Table {number} Markdown mismatch')
+        if number == 5:
+            check([r['configuration'] for r in table] == [
+                'Corrected 2D ensemble', 'Raw 3D ResEnc-M',
+                'After GB and liver projection', 'Final fusion after spleen projection'
+            ], 'Fusion stage labels or order')
         if number == 1:
             refs = {r['method'] for r in records('paper/references')}
             check(len(refs) == 15 and refs == {r['method'] for r in table[:-1]}, 'Literature references')
             table = table[15:]
         check([list(r.values())[1:] for r in table] == values, f'Table {number} measurements')
         measured += sum(map(len, values))
-    check(measured == 122, 'Measured cell count')
-    print('Tables 1–5 match the CSVs. Verified 122 study values. 150 literature values transcribed.')
+    check(measured == 132, 'Measured cell count')
+    print('Tables 1–5 match the CSVs. Verified 132 study values. 150 literature values transcribed.')
 
 
 def main():
