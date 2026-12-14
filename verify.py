@@ -32,6 +32,53 @@ def group(name, key):
     return groups
 
 
+def verify_paper():
+    """Compare the displayed values with the underlying study measurements."""
+    organ_names = 'aorta gallbladder kidney_left kidney_right liver pancreas spleen stomach'.split()
+    organs = {(v['experiment'], v['arm'], v['organ']): v for v in records('organs')}
+    summary = {(v['experiment'], v['arm']): v for v in records('summary')}
+    timing = {v['arm']: v for v in records('convergence') if v['seed'] == '1234'}
+
+    def spatial(arm, group='fusion_ablation'):
+        v = summary[group, arm]
+        vals = [v['dice_pct'], v['strict_hd95_mm']]
+        vals.extend(organs[group, arm, name]['dice_pct'] for name in organ_names)
+        return [f'{float(x):.2f}' for x in vals]
+
+    def time_row(arm):
+        v = timing[arm]
+        check(f"{float(v['target_pct']):.3f}" == '72.774', 'Table 4 threshold')
+        return [v['first_epoch'], v['peak_epoch'], f"{float(v['mean_seconds']):.2f}"]
+
+    final = spatial('final', 'pipeline')
+    expected = {
+        1: [final],
+        2: [spatial('base'), spatial('ham'), spatial('dcf'), final],
+        3: [spatial('base'), spatial('mamba'), spatial('mamba_dcf')],
+        4: [time_row(x) for x in ('base', 'ham', 'dcf', 'ham_dcf')],
+        5: [spatial('gallbladder_liver', 'pipeline'), spatial('standalone_3d', 'pipeline'), final],
+    }
+    readme = (ROOT/'README.md').read_text(encoding='utf8')
+    measured = 0
+    for number, values in expected.items():
+        table = records(f'paper/table_{number}')
+        section = readme.split(f'### Table {number}\n', 1)[1].split('\n##', 1)[0]
+        lines = [s for s in section.splitlines() if s.startswith('|')][2:]
+        check(len(lines) == len(table), f'Table {number} row count')
+        for row, line in zip(table, lines, strict=True):
+            cells = [x.strip().replace('**', '') for x in line.strip('|').split('|')]
+            cells[0] = cells[0].split(' [〔')[0]
+            check(cells == list(row.values()), f'Table {number} Markdown mismatch')
+        if number == 1:
+            refs = {r['method'] for r in records('paper/references')}
+            check(len(refs) == 15 and refs == {r['method'] for r in table[:-1]}, 'Literature references')
+            table = table[15:]
+        check([list(r.values())[1:] for r in table] == values, f'Table {number} measurements')
+        measured += sum(map(len, values))
+    check(measured == 122, 'Measured cell count')
+    print('Tables 1–5 match the CSVs. Verified 122 study values. 150 literature values transcribed.')
+
+
 def main():
     for line in (RESULTS/'SHA256SUMS').read_text().splitlines():
         sha, file = line.split('  ', 1)
@@ -44,7 +91,7 @@ def main():
     organs = group('organs', 'experiment')
     names = set('aorta gallbladder kidney_left kidney_right liver pancreas spleen stomach'.split())
     summary = records('summary')
-    check(len(summary) == len(organs) == 17, 'Study arms')
+    check(len(summary) == len(organs) == 19, 'Study arms')
     for r in summary:
         key = r['experiment'], r['arm']
         values = organs.pop(key)
@@ -73,7 +120,8 @@ def main():
         check(scores.index(max(scores))+1 == int(r['peak_epoch']), key)
         check(close(mean(float(e['training_seconds']) for e in curve), r['mean_seconds']), key)
     check(not curves and not organs, 'Incomplete summary')
-    print('Verified 17 rows, 136 organ aggregates and 1,200 epoch records.')
+    verify_paper()
+    print('Verified 19 rows, 152 organ aggregates and 1,200 epoch records.')
 
 
 if __name__ == '__main__':

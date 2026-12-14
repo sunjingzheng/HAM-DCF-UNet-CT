@@ -1,8 +1,22 @@
 # Aggregate measurements for abdominal CT segmentation
 
-HAM-DCF U-Net project, version 1.0.0, 14 December 2026. [Versioned software and data](https://github.com/sunjingzheng/HAM-DCF-UNet-CT/releases/tag/v1.0.0).
+HAM-DCF U-Net project, version 1.1.0, 14 December 2026. [Versioned software and data](https://github.com/sunjingzheng/HAM-DCF-UNet-CT/releases/tag/v1.1.0).
 
-Run `python verify.py` from the extracted package root. The CSV files use UTF-8, comma delimiters, decimal points and one header row. Each measurement comes from archived experiment records. These files contain no patient-level observations.
+Run `python verify.py` from the extracted package root. The CSV files use UTF-8, comma delimiters, decimal points and one header row. Study measurements come from archived experiment records. The literature rows retain the values reported in the manuscript. These files contain no patient-level observations.
+
+## Manuscript crosswalk
+
+The [five original tables and notes](../README.md#manuscript-tables) cover 30 rows. Each CSV preserves the precision of the manuscript. In tables 1–3 and 5 the last eight fields give organ Dice percentages in the same order. The CSV column hd95_reported in Table 1 preserves literature values across different protocols. See the [reference map](paper/references.csv) for the citation keys and DOI links.
+
+| Table | Measurement source |
+|---|---|
+| [1. Synapse comparisons](paper/table_1.csv) | The first 15 rows are literature reports. The final row is pipeline / final. |
+| [2. Architecture](paper/table_2.csv) | fusion_ablation / base, ham, dcf, then pipeline / final. |
+| [3. Attention](paper/table_3.csv) | fusion_ablation / base, mamba, mamba_dcf. |
+| [4. Convergence](paper/table_4.csv) | Seed 1234 in convergence.csv. DTB maps to first_epoch, DTT to peak_epoch and ATPE to mean_seconds. |
+| [5. Fusion](paper/table_5.csv) | pipeline / gallbladder_liver, standalone_3d, final. The first row already uses 3D information. The earlier corrected_2d input is available separately. |
+
+Repeated rows refer to the same measurements. The verifier compares the manuscript CSVs to the displayed tables, recalculates study summaries and checks the manuscript values at publication precision. It does not re-evaluate the published methods.
 
 ## Cohorts and comparison groups
 

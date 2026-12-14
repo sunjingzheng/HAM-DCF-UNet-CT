@@ -1,0 +1,18 @@
+method,manuscript_ref,citation_key,url,role
+U-Net,1,unet,https://doi.org/10.1007/978-3-319-24574-4_28,method reference in Table 1
+R50-ViT+CUP,20,transunet2021,https://doi.org/10.48550/arXiv.2102.04306,method reference in Table 1
+R50-ViT+CUP,21,vit,https://doi.org/10.48550/arXiv.2010.11929,method reference in Table 1
+AttnUNet,2,attentionunet,https://doi.org/10.48550/arXiv.1804.03999,method reference in Table 1
+R50 U-Net,20,transunet2021,https://doi.org/10.48550/arXiv.2102.04306,method reference in Table 1
+R50 AttnUNet,20,transunet2021,https://doi.org/10.48550/arXiv.2102.04306,method reference in Table 1
+TransUNet,20,transunet2021,https://doi.org/10.48550/arXiv.2102.04306,method reference in Table 1
+Swin-Unet,5,swinunet,https://doi.org/10.1007/978-3-031-25066-8_9,method reference in Table 1
+MT-UNet,22,mtunet,https://doi.org/10.1109/ICASSP43922.2022.9746172,method reference in Table 1
+MedMamba,23,medmamba,https://doi.org/10.48550/arXiv.2403.03849,method reference in Table 1
+MedMamba,12,hcmamba,https://doi.org/10.48550/arXiv.2405.05007,segmentation scores from Xu Table 2
+HC-Mamba,12,hcmamba,https://doi.org/10.48550/arXiv.2405.05007,method reference in Table 1
+VM-UNet,13,vmunet,https://doi.org/10.48550/arXiv.2402.02491,method reference in Table 1
+MISSFormer,24,missformer,https://doi.org/10.1109/TMI.2022.3230943,method reference in Table 1
+DCF-Net,6,dcfnet,https://doi.org/10.1038/s41598-025-19563-w,method reference in Table 1
+SCEAF-UNet,7,sceafunet,https://doi.org/10.1371/journal.pone.0345538,method reference in Table 1
+DCANet,8,dcanet,https://doi.org/10.3390/s26041300,method reference in Table 1

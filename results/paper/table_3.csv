@@ -1,0 +1,4 @@
+method,mean_dice_pct,hd95_mm,aorta_dice_pct,gallbladder_dice_pct,kidney_left_dice_pct,kidney_right_dice_pct,liver_dice_pct,pancreas_dice_pct,spleen_dice_pct,stomach_dice_pct
+Base,81.93,15.77,88.34,76.95,86.97,77.24,96.57,58.04,92.89,78.42
+Mamba,82.64,14.84,88.68,76.89,87.95,74.85,96.42,63.12,95.11,78.10
+Mamba+DCF-Up,84.06,12.25,89.71,76.90,87.41,76.32,96.54,67.22,95.41,83.00

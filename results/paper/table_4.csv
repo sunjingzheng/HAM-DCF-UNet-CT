@@ -1,0 +1,5 @@
+method,dtb_epoch,dtt_epoch,atpe_s
+Base,44,44,71.75
+Base+HAM,56,113,85.12
+Base+DCF-Up,19,63,76.08
+Base+HAM+DCF-Up,43,67,90.19
