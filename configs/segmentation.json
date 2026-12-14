@@ -1,0 +1,7 @@
+{
+  "task": "segmentation",
+  "seed": 1234,
+  "epochs": 150,
+  "batch_size": 24,
+  "model": {"image_size": 224, "classes": 9, "dim": 768, "depth": 12, "heads": 12, "mlp_dim": 3072, "dropout": 0.1, "backend": "cuda"}
+}

@@ -1,0 +1,17 @@
+{
+  "verified_cases": 12,
+  "verified_npz": 36,
+  "labels_read": 0,
+  "matched_3d_checkpoint": true,
+  "checkpoint_sha256": "d0a4d2d95bad61d376f1d71b67cddd5cddce6f8cdaf360a7bec6ebb7e4712cec",
+  "source_sha256": "20ce6f1945e6eacd2c0066497d80e8f779f988b5ec3e599f4f11fabefce5e0de",
+  "exports": {
+    "prior_export": "b25cbc43987576978ab528d44620f9ada7d86de8f6fd2b65367c239285128f3f",
+    "raw_3d_export": "5e98cfb8f0007ad2487a7313175fcae4a8bfdcd92333993803e02c766df37912",
+    "expected_fusion_export": "433c3d0e90d2c2efa576246524ff42231a4e2bae394ed412f60c1e8a819ce987"
+  },
+  "numpy": "1.26.4",
+  "python": "3.10.18",
+  "backend": "CPU",
+  "array_digests_sha256": "43c6aed2e851b5d15f2514e043b2037d9d5fc1beb5e20062fd6d00412413d0ba"
+}

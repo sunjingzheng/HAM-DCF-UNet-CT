@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite the release used in your analysis."
+title: "HAM-DCF U-Net for abdominal CT segmentation"
+authors:
+  - name: "HAM-DCF U-Net project"
+version: "1.0.0"
+date-released: 2026-12-14
+type: software
+repository-code: "https://github.com/sunjingzheng/HAM-DCF-UNet-CT"
+url: "https://github.com/sunjingzheng/HAM-DCF-UNet-CT/releases/tag/v1.0.0"

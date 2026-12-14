@@ -1,0 +1,12 @@
+# Linux/CPython3.10, CUDA 11.8.
+--extra-index-url https://download.pytorch.org/whl/cu118
+torch==2.4.1+cu118
+numpy==1.26.4
+scipy==1.11.4
+h5py==3.11.0
+scikit-image==0.24.0
+monai==1.3.0
+einops==0.8.0
+pytest==8.3.5
+causal-conv1d @ https://github.com/Dao-AILab/causal-conv1d/releases/download/v1.4.0/causal_conv1d-1.4.0%2Bcu118torch2.4cxx11abiFALSE-cp310-cp310-linux_x86_64.whl#sha256=ecb5ce5415ba3ca62908b1bcf7cee7353ffd7d9515cef273481cd41353851bde
+mamba-ssm @ https://github.com/state-spaces/mamba/releases/download/v2.1.0/mamba_ssm-2.1.0%2Bcu118torch2.4cxx11abiFALSE-cp310-cp310-linux_x86_64.whl#sha256=7eaedde49f81c1c9d74dcd30b7c2e55688d960a129bcb4c07201b27fb8ffd045

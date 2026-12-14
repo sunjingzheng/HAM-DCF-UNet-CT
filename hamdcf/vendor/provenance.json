@@ -1,0 +1,13 @@
+{
+  "commit": "02ef0010b36eb8328b5e689eadaf613602edf9b8",
+  "files": {
+    "resnet.py": {
+      "url": "https://raw.githubusercontent.com/Beckschen/TransUNet/02ef0010b36eb8328b5e689eadaf613602edf9b8/networks/vit_seg_modeling_resnet_skip.py",
+      "sha256": "bb66abb598e38be27d738399cd2e99fe21844001045215f417fe606812df3ee5"
+    },
+    "TransUNet_LICENSE": {
+      "url": "https://raw.githubusercontent.com/Beckschen/TransUNet/02ef0010b36eb8328b5e689eadaf613602edf9b8/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    }
+  }
+}
