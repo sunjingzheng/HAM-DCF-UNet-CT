@@ -4,6 +4,18 @@
 
 This release covers eight-organ CT segmentation. It includes a slice-wise HAM-DCF U-Net implementation, archived nnU-Net trainer classes and plans, the two-stage native-grid fusion algorithm, and aggregate experiment records.
 
+## How the HAM branches combine
+
+All four members of the corrected 2D ensemble in Table 5 use the same gate design. Each encoder block learns its own scalar parameter α, initialized to zero. [ScalarFusion](hamdcf/blocks.py#L79-L89) computes the attention weight as `g = sigmoid(α)`. The [encoder block](hamdcf/segmentation.py#L31-L37) passes the attention output first and the Mamba output second.
+
+```text
+HAM = g × Attention + (1 − g) × Mamba
+```
+
+Both branches start with weight 0.5. The learned weight applies to every token, channel and slice in that block. DCF-Up separately recalibrates decoder channels using the input features. The dynamic gate experiments in the [additional measurements](results/README.md) used a different design.
+
+The revised manuscript gives this formula in Eq. (21). The Eq. 20 comment in the archived v1.2.0 implementation refers to earlier numbering.
+
 ## Verify the tables
 
 From the repository root, run the following with Python 3.10 or later. This check needs only the standard library.
