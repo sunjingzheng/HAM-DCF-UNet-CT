@@ -13,7 +13,22 @@ python -m experiments.best_results.segmentation inputs/prior.npz inputs/raw3d.np
 
 Supply a corrected 2D ensemble mask before either projection and a standalone ResEnc-M mask. Each archive contains a single key named prediction with a 3D uint8 array of labels 0 through 8. See the [class order](experiments/best_results/segmentation_training/dataset.json). Confirm that the case, origin, direction, axis order, spacing and grid agree before export. Shape and label checks alone cannot confirm alignment.
 
-The algorithm takes strict majority votes on 26-connected donor components for both kidneys, liver and spleen. It first projects gallbladder and liver, recomputes consensus and projects spleen. The intermediate 84.03% mask is already past the first stage.
+[Native-grid fusion](experiments/best_results/segmentation.py#L29-L65) uses the corrected 2D ensemble as the receiving mask. The function arguments are ordered as follows.
+
+```python
+from experiments.best_results.segmentation import _component_consensus, _project
+
+first = _component_consensus(raw_3d, prior_2d)
+intermediate = _project(prior_2d, first, (2, 5))
+second = _component_consensus(raw_3d, intermediate)
+final = _project(intermediate, second, (7,))
+```
+
+Both passes find 26-connected components of each kidney, liver and spleen in the original 3D mask. If more than half the voxels in a component have the same label in the voting mask, the component takes that label. The voting mask is the corrected 2D ensemble on the first pass and the intermediate mask on the second.
+
+In each projection, only background and target-organ voxels in the receiving mask can change. Each such voxel takes the candidate label if it belongs to a target organ and becomes background otherwise. The first pass targets gallbladder and liver (2 and 5), and the second targets spleen (7).
+
+Replaying these steps on the archived inputs reproduced the final masks voxel for voxel for all 12 development volumes. This check used predictions alone. The public aggregate tables cannot substitute for the private input masks in a replay.
 
 For a private batch, supply two directories of matching NPZ basenames and a JSON object with an array_sha256 field mapping each basename without extension to its expected SHA-256 digest of C-order uint8 output bytes. The batch command fails on missing, extra or mismatched arrays.
 

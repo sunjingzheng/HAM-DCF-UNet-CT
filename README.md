@@ -16,6 +16,21 @@ Both branches start with weight 0.5. The learned weight applies to every token, 
 
 The revised manuscript gives this formula in Eq. (21). The Eq. 20 comment in the archived v1.2.0 implementation refers to earlier numbering.
 
+## How the four slice-wise models work
+
+The [Mamba branch](hamdcf/blocks.py#L57-L76) in Eq. (15) applies a 768-to-768 linear map, a Mamba sequence mixer, and another 768-to-768 linear map. The mixer expands the inner width to 1,536, uses a depthwise convolution of width 4 and has 16 states per inner channel. The [HAM block](hamdcf/segmentation.py#L12-L39) adds its residual after the two branches are combined. The attention path projects the normalized tokens directly to queries, keys and values.
+
+Each [DCF-Up stage](hamdcf/segmentation.py#L47-L78) doubles spatial resolution by bilinear interpolation. Its 3 × 3 convolution changes the channel count before global pooling and skip concatenation. The channel gate operates on the convolution output.
+
+| Stage | Input channels | Output channels | Gate hidden units |
+|---|---:|---:|---:|
+| 1 | 512 | 256 | 64 |
+| 2 | 256 | 128 | 32 |
+| 3 | 128 | 64 | 16 |
+| 4 | 64 | 16 | 4 |
+
+The corrected 2D ensemble combines a standard model, two exponential-moving-average models with recalibrated batch normalization statistics, and one [decoder gate variant](hamdcf/segmentation_gate.py). Only that variant uses a trainable bias in the second linear layer of each DCF-Up gate, [initialized to 2](hamdcf/gate.py). All four use the same scalar HAM gate.
+
 ## Verify the tables
 
 From the repository root, run the following with Python 3.10 or later. This check needs only the standard library.
@@ -116,7 +131,7 @@ Fusion inputs and successive projection stages on the 12 Synapse development vol
 
 **Note.** Dice values are in %, HD95 is in mm, and bold indicates all best values at the displayed precision. The first two rows are fusion inputs. The third row already uses 3D information. All rows use the same evaluator. Abbreviations: GB, gallbladder; KL, left kidney; KR, right kidney; PC, pancreas; SP, spleen; SM, stomach.
 
-**Stage interpretation.** The corrected 2D ensemble (82.85% Dice) and standalone 3D model are separate inputs. The first projection yields 84.03%. The 0.63-point Dice increase and 1.25 mm HD95 reduction compare the final spleen step with this intermediate result. Differences use unrounded measurements.
+**Stage interpretation.** The corrected 2D ensemble (82.85% Dice) and standalone 3D model are separate inputs. The first projection transfers the consensus-corrected 3D gallbladder and liver labels to the 2D mask (84.03%). The [second pass](REPRODUCE.md#cpu-fusion) starts again from the original 3D mask and transfers the corrected spleen label to the intermediate mask. The 0.63-point Dice increase and 1.25 mm HD95 reduction compare the final spleen step with this intermediate result. Differences use unrounded measurements.
 
 ## Additional results
 
